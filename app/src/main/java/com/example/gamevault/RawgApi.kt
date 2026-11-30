@@ -1,6 +1,7 @@
 package com.example.gamevault
 
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface RawgApi {
@@ -12,4 +13,16 @@ interface RawgApi {
         @Query("search") search: String? = null,
         @Query("genres") genres: String? = null
     ): GamesResponse
+
+    @GET("games/{id}")
+    suspend fun getGameDetails(
+        @Path("id") id: Int,
+        @Query("key") key: String
+    ): GameDetailsDto
+
+    @GET("games/{id}/screenshots")
+    suspend fun getScreenshots(
+        @Path("id") id: Int,
+        @Query("key") key: String
+    ): ScreenshotsResponse
 }

@@ -11,9 +11,18 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 
 class WishlistAdapter(
-    private val items: List<WishlistItem>,
-    private val onClick: (WishlistItem) -> Unit
+    private val onClick: (WishlistItem) -> Unit,
+    private val onLongClick: (WishlistItem) -> Unit
 ) : RecyclerView.Adapter<WishlistAdapter.ViewHolder>() {
+
+    private var items: List<WishlistItem> = emptyList()
+
+    fun submit(newItems: List<WishlistItem>) {
+        items = newItems
+        notifyDataSetChanged()
+    }
+
+    fun itemAt(position: Int) = items[position]
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val cover: ImageView = view.findViewById(R.id.ivCover)
@@ -45,6 +54,7 @@ class WishlistAdapter(
             ColorStateList.valueOf(ContextCompat.getColor(context, item.status.bgColor))
 
         holder.itemView.setOnClickListener { onClick(item) }
+        holder.itemView.setOnLongClickListener { onLongClick(item); true }
     }
 
     override fun getItemCount() = items.size

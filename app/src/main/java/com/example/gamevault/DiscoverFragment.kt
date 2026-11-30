@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -17,8 +18,11 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val openDetails = { _: Game ->
-            findNavController().navigate(R.id.action_discover_to_details)
+        val openDetails = { game: Game ->
+            findNavController().navigate(
+                R.id.action_discover_to_details,
+                bundleOf(GameDetailsFragment.ARG_GAME_ID to game.id)
+            )
         }
 
         val coverAdapter = GameCoverAdapter(openDetails)
