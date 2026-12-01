@@ -60,7 +60,7 @@ class WishlistFragment : Fragment(R.layout.fragment_wishlist) {
             ) = false
 
             override fun onSwiped(vh: RecyclerView.ViewHolder, direction: Int) {
-                val pos = vh.bindingAdapterPosition
+                val pos = vh.adapterPosition
                 if (pos == RecyclerView.NO_POSITION) return
                 store.remove(adapter.itemAt(pos).game.id)
                 refresh()
