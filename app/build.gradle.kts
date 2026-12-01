@@ -1,6 +1,7 @@
 import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
+    id("com.google.gms.google-services")
 }
 val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
@@ -61,4 +62,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.7")
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("io.coil-kt:coil:2.7.0")
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-auth")
 }

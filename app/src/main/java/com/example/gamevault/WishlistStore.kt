@@ -1,19 +1,23 @@
 package com.example.gamevault
 
 import android.content.Context
+import com.google.firebase.auth.FirebaseAuth
 import com.google.gson.Gson
 
 /**
- * Keeps the user's vault on the device. RAWG has no user accounts, so the games
- * themselves come from the API (stored as a snapshot when added) and the status
+ * Keeps the user's vault on the device, separately for each signed-in account
+ * (guests share one vault). RAWG has no user accounts, so the games themselves
+ * come from the API (stored as a snapshot when added) and the status
  * (wishlist / playing / completed) is local.
  */
 class WishlistStore(context: Context) {
 
     private data class Stored(val game: Game, val status: String)
 
-    private val prefs = context.applicationContext
-        .getSharedPreferences("wishlist", Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences(
+        "wishlist_" + (FirebaseAuth.getInstance().currentUser?.uid ?: "guest"),
+        Context.MODE_PRIVATE
+    )
     private val gson = Gson()
 
     fun getAll(): List<WishlistItem> {
