@@ -9,10 +9,10 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 /** Turns Firebase exceptions into messages that make sense to the user. */
 object AuthErrors {
     fun message(e: Exception?): String = when (e) {
+        is FirebaseAuthWeakPasswordException -> "Password is too weak."
         is FirebaseAuthInvalidUserException,
         is FirebaseAuthInvalidCredentialsException -> "Wrong email or password."
         is FirebaseAuthUserCollisionException -> "An account with this email already exists."
-        is FirebaseAuthWeakPasswordException -> "Password is too weak."
         is FirebaseNetworkException -> "No internet connection."
         else -> "Something went wrong. Please try again."
     }

@@ -1,7 +1,6 @@
 package com.example.gamevault
 
 import android.os.Bundle
-import android.util.Patterns
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -37,15 +36,15 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
             val email = etEmail.text.toString().trim()
             val password = etPassword.text.toString()
 
-            if (username.length < 2) {
+            if (!AuthValidator.isValidUsername(username)) {
                 tilUsername.error = "Enter at least 2 characters"
                 return@setOnClickListener
             }
-            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            if (!AuthValidator.isValidEmail(email)) {
                 tilEmail.error = "Enter a valid email address"
                 return@setOnClickListener
             }
-            if (!isPasswordStrong(password)) {
+            if (!AuthValidator.isPasswordStrong(password)) {
                 tilPassword.error = "Use at least 8 characters with a number and a symbol"
                 return@setOnClickListener
             }
@@ -78,7 +77,4 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
             nav.popBackStack()
         }
     }
-
-    private fun isPasswordStrong(p: String) =
-        p.length >= 8 && p.any { it.isDigit() } && p.any { !it.isLetterOrDigit() }
 }

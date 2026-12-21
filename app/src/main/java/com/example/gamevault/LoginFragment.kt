@@ -1,7 +1,6 @@
 package com.example.gamevault
 
 import android.os.Bundle
-import android.util.Patterns
 import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.Fragment
@@ -38,7 +37,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
             val email = etEmail.text.toString().trim()
             val password = etPassword.text.toString()
 
-            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            if (!AuthValidator.isValidEmail(email)) {
                 tilEmail.error = "Enter a valid email address"
                 return@setOnClickListener
             }
@@ -62,7 +61,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         view.findViewById<View>(R.id.tvForgot).setOnClickListener {
             tilEmail.error = null
             val email = etEmail.text.toString().trim()
-            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            if (!AuthValidator.isValidEmail(email)) {
                 tilEmail.error = "Enter your email first"
                 return@setOnClickListener
             }
