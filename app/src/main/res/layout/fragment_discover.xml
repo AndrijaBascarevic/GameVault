@@ -45,9 +45,11 @@
             </LinearLayout>
 
             <ImageButton
+                android:id="@+id/btnTune"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_icon_button"
+                android:contentDescription="Sort games"
                 android:padding="10dp"
                 android:src="@drawable/ic_tune" />
         </LinearLayout>
@@ -77,18 +79,28 @@
                     android:src="@drawable/ic_search"
                     app:tint="@color/text_secondary" />
 
-                <TextView
+                <EditText
+                    android:id="@+id/etSearch"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:text="Search games, genres..."
-                    android:textColor="@color/text_secondary"
+                    android:background="@null"
+                    android:hint="Search games..."
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_secondary"
                     android:textSize="14sp" />
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:id="@+id/ivSearchTune"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="Sort games"
+                    android:padding="2dp"
                     android:src="@drawable/ic_tune"
                     app:tint="@color/text_secondary" />
             </LinearLayout>
@@ -110,34 +122,49 @@
                 app:singleLine="true">
 
                 <com.google.android.material.chip.Chip
-                    style="@style/Widget.GameVault.Chip.Selected"
+                    android:id="@+id/chipForYou"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="For you"
                     app:chipIcon="@drawable/ic_check"
                     app:chipIconSize="14dp"
-                    app:chipIconTint="@color/text_primary"
-                    app:chipIconVisible="true" />
+                    app:chipIconVisible="false" />
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRpg"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="RPG" />
+                    android:text="RPG"
+                    app:chipIcon="@drawable/ic_check"
+                    app:chipIconSize="14dp"
+                    app:chipIconVisible="false" />
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAction"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Action" />
+                    android:text="Action"
+                    app:chipIcon="@drawable/ic_check"
+                    app:chipIconSize="14dp"
+                    app:chipIconVisible="false" />
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAdventure"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Adventure" />
+                    android:text="Adventure"
+                    app:chipIcon="@drawable/ic_check"
+                    app:chipIconSize="14dp"
+                    app:chipIconVisible="false" />
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipIndie"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Indie" />
+                    android:text="Indie"
+                    app:chipIcon="@drawable/ic_check"
+                    app:chipIconSize="14dp"
+                    app:chipIconVisible="false" />
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
 
@@ -164,6 +191,7 @@
 
         <!-- Top rated -->
         <LinearLayout
+            android:id="@+id/headerTopRated"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
@@ -180,8 +208,10 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvViewAll"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:padding="4dp"
                 android:text="View all"
                 android:textColor="@color/secondary"
                 android:textSize="12sp" />
@@ -199,7 +229,7 @@
             tools:itemCount="3"
             tools:listitem="@layout/item_game_cover" />
 
-        <!-- Worth your time -->
+        <!-- Worth your time / search results -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -209,6 +239,7 @@
             android:orientation="horizontal">
 
             <TextView
+                android:id="@+id/tvWorthTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -218,12 +249,25 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvExplore"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:padding="4dp"
                 android:text="Explore"
                 android:textColor="@color/secondary"
                 android:textSize="12sp" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:gravity="center"
+            android:padding="24dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvGames"

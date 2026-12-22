@@ -52,6 +52,18 @@
         <action
             android:id="@+id/action_discover_to_details"
             app:destination="@id/gameDetailsFragment" />
+        <action
+            android:id="@+id/action_discover_to_list"
+            app:destination="@id/gameListFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/gameListFragment"
+        android:name="com.example.gamevault.GameListFragment"
+        tools:layout="@layout/fragment_game_list">
+        <action
+            android:id="@+id/action_list_to_details"
+            app:destination="@id/gameDetailsFragment" />
     </fragment>
 
     <fragment

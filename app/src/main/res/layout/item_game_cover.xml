@@ -17,8 +17,23 @@
             android:layout_height="match_parent"
             android:background="@color/surface_variant"
             android:scaleType="centerCrop"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.GameVault.Rounded16"
-            tools:src="@drawable/elden_ring"/>
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.GameVault.Rounded16" />
+
+        <TextView
+            android:id="@+id/tvBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="8dp"
+            android:background="@drawable/bg_chip"
+            android:backgroundTint="@color/chip_wishlist_bg"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="In wishlist"
+            android:textColor="@color/chip_wishlist_text"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/btnWishlist"
@@ -27,19 +42,22 @@
             android:layout_gravity="top|end"
             android:layout_margin="8dp"
             android:background="@drawable/bg_circle_button"
+            android:contentDescription="Add to wishlist"
             android:padding="6dp"
             android:src="@drawable/ic_heart_outline" />
     </FrameLayout>
 
     <TextView
         android:id="@+id/tvTitle"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="Elden Ring"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textColor="@color/text_primary"
         android:textSize="14sp"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+        tools:text="Elden Ring" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -53,9 +71,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Action RPG"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
+            android:textSize="11sp"
+            tools:text="Action RPG" />
 
         <TextView
             android:id="@+id/tvRating"
@@ -63,8 +83,8 @@
             android:layout_height="wrap_content"
             android:drawableStart="@drawable/ic_star"
             android:drawablePadding="4dp"
-            android:text="4.8"
             android:textColor="@color/text_primary"
-            android:textSize="11sp" />
+            android:textSize="11sp"
+            tools:text="4.8" />
     </LinearLayout>
 </LinearLayout>
