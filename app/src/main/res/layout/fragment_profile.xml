@@ -43,9 +43,11 @@
             </LinearLayout>
 
             <ImageButton
+                android:id="@+id/btnTune"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_icon_button"
+                android:contentDescription="Appearance"
                 android:padding="10dp"
                 android:src="@drawable/ic_tune" />
         </LinearLayout>
@@ -257,8 +259,7 @@
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchDark"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true" />
+                        android:layout_height="wrap_content" />
                 </LinearLayout>
 
                 <View
@@ -268,8 +269,12 @@
 
                 <!-- Account settings -->
                 <LinearLayout
+                    android:id="@+id/rowAccount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="16dp">
@@ -317,8 +322,12 @@
             app:cardElevation="0dp">
 
             <LinearLayout
+                android:id="@+id/rowHelp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="16dp">
