@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0E0F1A</color>
-    <color name="surface">#1A1B2E</color>
-    <color name="surface_variant">#25263D</color>
+    <!-- Light palette. The dark palette lives in values-night/colors.xml -->
+    <color name="bg">#F5F6FB</color>
+    <color name="bg_clear">#00F5F6FB</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#E7E8F2</color>
     <color name="primary">#6C5CE7</color>
-    <color name="secondary">#00D1B2</color>
-    <color name="rating">#FFC145</color>
-    <color name="text_primary">#FFFFFF</color>
-    <color name="text_secondary">#A3A5BD</color>
-    <color name="error">#FF5C6C</color>
-    <color name="chip_wishlist_bg">#2A2550</color>
-    <color name="chip_wishlist_text">#A99CFF</color>
-    <color name="chip_playing_bg">#3A2E14</color>
-    <color name="chip_playing_text">#FFC145</color>
-    <color name="chip_completed_bg">#12332F</color>
-    <color name="chip_completed_text">#00D1B2</color>
+    <color name="secondary">#00A38A</color>
+    <color name="rating">#E0A200</color>
+    <color name="text_primary">#14152B</color>
+    <color name="text_secondary">#5E6080</color>
+    <color name="error">#D93A4A</color>
+    <color name="chip_wishlist_bg">#E6E2FF</color>
+    <color name="chip_wishlist_text">#4B3DBA</color>
+    <color name="chip_playing_bg">#FFF1CF</color>
+    <color name="chip_playing_text">#8A5A00</color>
+    <color name="chip_completed_bg">#D6F5EF</color>
+    <color name="chip_completed_text">#00755F</color>
 </resources>

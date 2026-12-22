@@ -12,7 +12,8 @@ data class GameDetailsDto(
     val metacritic: Int?,
     val genres: List<GenreDto>?,
     val platforms: List<PlatformEntryDto>?,
-    val developers: List<DeveloperDto>?
+    val developers: List<DeveloperDto>?,
+    val slug: String? = null
 )
 
 data class PlatformEntryDto(val platform: PlatformDto)

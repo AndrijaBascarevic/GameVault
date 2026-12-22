@@ -11,7 +11,9 @@ interface RawgApi {
         @Query("ordering") ordering: String? = null,
         @Query("page_size") pageSize: Int = 10,
         @Query("search") search: String? = null,
-        @Query("genres") genres: String? = null
+        @Query("genres") genres: String? = null,
+        @Query("page") page: Int? = null,
+        @Query("dates") dates: String? = null
     ): GamesResponse
 
     @GET("games/{id}")

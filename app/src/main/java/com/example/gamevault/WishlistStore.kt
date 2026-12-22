@@ -40,6 +40,13 @@ class WishlistStore(context: Context) {
 
     fun remove(id: Int) = save(getAll().filter { it.game.id != id })
 
+    fun removeWhere(predicate: (WishlistItem) -> Boolean) =
+        save(getAll().filterNot(predicate))
+
+    fun clear() {
+        prefs.edit().remove(KEY).apply()
+    }
+
     fun setStatus(id: Int, status: GameStatus) =
         save(getAll().map { if (it.game.id == id) it.copy(status = status) else it })
 

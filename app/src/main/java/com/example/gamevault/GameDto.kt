@@ -2,7 +2,10 @@ package com.example.gamevault
 
 import com.google.gson.annotations.SerializedName
 
-data class GamesResponse(val results: List<GameDto>)
+data class GamesResponse(
+    val results: List<GameDto>,
+    val next: String? = null
+)
 
 data class GameDto(
     val id: Int,
