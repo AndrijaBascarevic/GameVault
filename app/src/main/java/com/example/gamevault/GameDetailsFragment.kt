@@ -1,7 +1,9 @@
 package com.example.gamevault
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.view.isVisible
@@ -13,6 +15,7 @@ import coil.load
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -21,6 +24,7 @@ class GameDetailsFragment : Fragment(R.layout.fragment_game_details) {
     private val viewModel: GameDetailsViewModel by viewModels()
     private lateinit var store: WishlistStore
     private var gameId = -1
+    private var details: GameDetailsDto? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -39,6 +43,9 @@ class GameDetailsFragment : Fragment(R.layout.fragment_game_details) {
         view.findViewById<RecyclerView>(R.id.rvScreenshots).adapter = screenshotsAdapter
 
         error.setOnClickListener { viewModel.load(gameId) }
+        wishlistButton.setOnClickListener { toggleVault() }
+        view.findViewById<View>(R.id.tvInWishlist).setOnClickListener { showStatusDialog() }
+        view.findViewById<View>(R.id.btnShare).setOnClickListener { details?.let { share(it) } }
 
         viewModel.state.observe(viewLifecycleOwner) { state ->
             progress.isVisible = state is DetailsState.Loading
@@ -48,13 +55,14 @@ class GameDetailsFragment : Fragment(R.layout.fragment_game_details) {
 
             when (state) {
                 is DetailsState.Success -> {
+                    details = state.details
                     bind(view, state.details)
                     screenshotsAdapter.submit(state.screenshots)
-                    val shots = view.findViewById<View>(R.id.screenshotsHeader)
-                    shots.isVisible = state.screenshots.isNotEmpty()
+                    view.findViewById<View>(R.id.screenshotsHeader).isVisible =
+                        state.screenshots.isNotEmpty()
                     view.findViewById<TextView>(R.id.tvScreenshotsCount).text =
                         "${state.screenshots.size} photos"
-                    setupWishlistButton(wishlistButton, state.details.toGame())
+                    renderVault()
                 }
                 is DetailsState.Error -> error.text = state.message
                 is DetailsState.Loading -> Unit
@@ -73,7 +81,7 @@ class GameDetailsFragment : Fragment(R.layout.fragment_game_details) {
     }
 
     private fun bind(view: View, d: GameDetailsDto) {
-        view.findViewById<android.widget.ImageView>(R.id.ivHero).load(d.backgroundImage)
+        view.findViewById<ImageView>(R.id.ivHero).load(d.backgroundImage)
         view.findViewById<TextView>(R.id.tvTagline).text =
             d.genres?.joinToString(" · ") { it.name }?.uppercase(Locale.getDefault()).orEmpty()
         view.findViewById<TextView>(R.id.tvTitle).text = d.name
@@ -104,15 +112,67 @@ class GameDetailsFragment : Fragment(R.layout.fragment_game_details) {
             d.descriptionRaw?.takeIf { it.isNotBlank() } ?: "No description available."
     }
 
-    private fun setupWishlistButton(button: MaterialButton, game: Game) {
-        fun render() {
-            button.text = if (store.contains(game.id)) "In your vault" else "Add to wishlist"
+    /** Updates the button and the "In wishlist" badge from what is saved on the device. */
+    private fun renderVault() {
+        val root = view ?: return
+        val d = details ?: return
+        val item = store.getAll().firstOrNull { it.game.id == d.id }
+        val button = root.findViewById<MaterialButton>(R.id.btnAddToWishlist)
+        val badge = root.findViewById<TextView>(R.id.tvInWishlist)
+
+        button.text = if (item != null) "Remove from wishlist" else "Add to wishlist"
+        button.setIconResource(if (item != null) R.drawable.ic_heart else R.drawable.ic_heart_outline)
+
+        badge.isVisible = item != null
+        if (item != null) {
+            val label = if (item.status == GameStatus.WISHLIST) "In wishlist" else item.status.label
+            badge.text = "$label  ▾"
         }
-        render()
-        button.setOnClickListener {
-            if (store.contains(game.id)) store.remove(game.id) else store.add(game)
-            render()
+    }
+
+    private fun toggleVault() {
+        val d = details ?: return
+        if (store.contains(d.id)) {
+            val status = store.getAll().firstOrNull { it.game.id == d.id }?.status
+                ?: GameStatus.WISHLIST
+            store.remove(d.id)
+            showSnack("Removed ${d.name} from your vault", "Undo") {
+                store.add(d.toGame(), status)
+                renderVault()
+            }
+        } else {
+            store.add(d.toGame())
+            showSnack("Added ${d.name} to your wishlist")
         }
+        renderVault()
+    }
+
+    private fun showStatusDialog() {
+        val d = details ?: return
+        val current = store.getAll().firstOrNull { it.game.id == d.id }?.status ?: return
+        val statuses = GameStatus.values()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Status")
+            .setSingleChoiceItems(
+                statuses.map { it.label }.toTypedArray(),
+                current.ordinal
+            ) { dialog, which ->
+                store.setStatus(d.id, statuses[which])
+                renderVault()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun share(d: GameDetailsDto) {
+        val link = "https://rawg.io/games/${d.slug ?: d.id}"
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, d.name)
+            putExtra(Intent.EXTRA_TEXT, "Check out ${d.name} on GameVault!\n$link")
+        }
+        startActivity(Intent.createChooser(send, "Share game"))
     }
 
     private fun formatDate(raw: String?): String? {

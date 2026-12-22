@@ -38,9 +38,11 @@
         </LinearLayout>
 
         <ImageButton
+            android:id="@+id/btnMore"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="@drawable/bg_icon_button"
+            android:contentDescription="More options"
             android:padding="10dp"
             android:src="@drawable/ic_more_vert" />
     </LinearLayout>
@@ -116,21 +118,39 @@
             android:textSize="11sp" />
 
         <TextView
+            android:id="@+id/tvSort"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:padding="4dp"
             android:text="Recently added"
             android:textColor="@color/secondary"
             android:textSize="11sp" />
     </LinearLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvWishlist"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        tools:itemCount="4"
-        tools:listitem="@layout/item_wishlist_game" />
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvWishlist"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="4"
+            tools:listitem="@layout/item_wishlist_game" />
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="24dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <TextView
         android:layout_width="match_parent"

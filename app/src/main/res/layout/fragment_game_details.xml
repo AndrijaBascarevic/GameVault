@@ -41,12 +41,14 @@
                         android:background="@drawable/bg_gradient_bottom" />
 
                     <ImageButton
+                        android:id="@+id/btnShare"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_gravity="top|end"
                         android:layout_marginTop="48dp"
                         android:layout_marginEnd="16dp"
                         android:background="@drawable/bg_circle_button"
+                        android:contentDescription="Share game"
                         android:padding="10dp"
                         android:src="@drawable/ic_share" />
                 </FrameLayout>
@@ -81,6 +83,23 @@
                         android:layout_height="wrap_content"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
+
+                    <!-- Shown when the game is saved; tap to change its status -->
+                    <TextView
+                        android:id="@+id/tvInWishlist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_chip"
+                        android:backgroundTint="@color/chip_wishlist_bg"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/chip_wishlist_text"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
 
                     <!-- Rating card -->
                     <com.google.android.material.card.MaterialCardView
@@ -247,6 +266,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="48dp"
         android:background="@drawable/bg_circle_button"
+        android:contentDescription="Back"
         android:padding="10dp"
         android:src="@drawable/ic_arrow_back" />
 </FrameLayout>
