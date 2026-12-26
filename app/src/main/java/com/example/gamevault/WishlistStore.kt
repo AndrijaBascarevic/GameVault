@@ -8,11 +8,13 @@ import com.google.gson.Gson
  * Keeps the user's vault on the device, separately for each signed-in account
  * (guests share one vault). RAWG has no user accounts, so the games themselves
  * come from the API (stored as a snapshot when added) and the status
- * (wishlist / playing / completed) is local.
+ * (wishlist / playing / completed) is local. For signed-in accounts every change
+ * is also copied to Firestore by [VaultSync].
  */
 class WishlistStore(context: Context) {
 
-    private data class Stored(val game: Game, val status: String)
+    /** One saved game as written to disk and to Firestore. */
+    data class Entry(val game: Game, val status: String, val addedAt: Long = 0L)
 
     private val prefs = context.applicationContext.getSharedPreferences(
         "wishlist_" + (FirebaseAuth.getInstance().currentUser?.uid ?: "guest"),
@@ -20,39 +22,67 @@ class WishlistStore(context: Context) {
     )
     private val gson = Gson()
 
-    fun getAll(): List<WishlistItem> {
+    private fun readEntries(): List<Entry> {
         val json = prefs.getString(KEY, null) ?: return emptyList()
         return try {
-            gson.fromJson(json, Array<Stored>::class.java).map {
-                WishlistItem(it.game, GameStatus.valueOf(it.status))
-            }
+            gson.fromJson(json, Array<Entry>::class.java).toList()
         } catch (e: Exception) {
             emptyList()
         }
     }
 
-    fun contains(id: Int) = getAll().any { it.game.id == id }
+    private fun Entry.toItem(): WishlistItem? {
+        val parsed = runCatching { GameStatus.valueOf(status) }.getOrNull() ?: return null
+        return WishlistItem(game, parsed)
+    }
+
+    fun getAll(): List<WishlistItem> = readEntries().mapNotNull { it.toItem() }
+
+    fun contains(id: Int) = readEntries().any { it.game.id == id }
 
     fun add(game: Game, status: GameStatus = GameStatus.WISHLIST) {
         if (contains(game.id)) return
-        save(listOf(WishlistItem(game, status)) + getAll()) // newest first
+        val entry = Entry(game, status.name, System.currentTimeMillis())
+        save(listOf(entry) + readEntries()) // newest first
+        VaultSync.upsert(entry)
     }
 
-    fun remove(id: Int) = save(getAll().filter { it.game.id != id })
+    fun remove(id: Int) {
+        save(readEntries().filter { it.game.id != id })
+        VaultSync.delete(id)
+    }
 
-    fun removeWhere(predicate: (WishlistItem) -> Boolean) =
-        save(getAll().filterNot(predicate))
+    fun removeWhere(predicate: (WishlistItem) -> Boolean) {
+        val (gone, keep) = readEntries().partition { entry ->
+            entry.toItem()?.let(predicate) == true
+        }
+        save(keep)
+        gone.forEach { VaultSync.delete(it.game.id) }
+    }
 
     fun clear() {
         prefs.edit().remove(KEY).apply()
+        VaultSync.deleteAll { }
     }
 
-    fun setStatus(id: Int, status: GameStatus) =
-        save(getAll().map { if (it.game.id == id) it.copy(status = status) else it })
+    fun setStatus(id: Int, status: GameStatus) {
+        var changed: Entry? = null
+        save(readEntries().map {
+            if (it.game.id == id) it.copy(status = status.name).also { updated -> changed = updated } else it
+        })
+        changed?.let { VaultSync.upsert(it) }
+    }
 
-    private fun save(items: List<WishlistItem>) {
-        val stored = items.map { Stored(it.game, it.status.name) }
-        prefs.edit().putString(KEY, gson.toJson(stored)).apply()
+    /** Copies everything on this device to the cloud (first sign-in on an account). */
+    fun uploadAll() {
+        readEntries().forEach { VaultSync.upsert(it) }
+    }
+
+    /** Replaces the local vault with the cloud copy. Does not write back to the cloud. */
+    fun replaceAll(entries: List<Entry>) = save(entries)
+
+    private fun save(entries: List<Entry>) {
+        prefs.edit().putString(KEY, gson.toJson(entries)).apply()
     }
 
     private companion object {

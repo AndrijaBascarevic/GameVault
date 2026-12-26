@@ -100,6 +100,9 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
                 is DiscoverState.Loading -> empty.isVisible = false
             }
         }
+
+        // The cloud vault finished loading after this screen opened.
+        VaultSync.changes.observe(viewLifecycleOwner) { refreshWishlisted() }
     }
 
     override fun onResume() {

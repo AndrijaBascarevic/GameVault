@@ -36,12 +36,19 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         view.findViewById<View>(R.id.btnTune).setOnClickListener { showThemeDialog() }
         view.findViewById<View>(R.id.rowAccount).setOnClickListener { showAccountSettings() }
         view.findViewById<View>(R.id.rowHelp).setOnClickListener { showHelp() }
+
+        // The cloud vault finished loading after this screen opened.
+        VaultSync.changes.observe(viewLifecycleOwner) { updateStats() }
     }
 
     override fun onResume() {
         super.onResume()
+        updateStats()
+    }
+
+    private fun updateStats() {
+        val root = view ?: return
         val items = WishlistStore(requireContext()).getAll()
-        val root = requireView()
         root.findViewById<TextView>(R.id.tvStatVault).text = items.size.toString()
         root.findViewById<TextView>(R.id.tvStatWishlist).text =
             items.count { it.status == GameStatus.WISHLIST }.toString()
@@ -104,7 +111,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     private fun confirmLogout() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Log out?")
-            .setMessage("Your vault stays saved on this device for next time.")
+            .setMessage("Your vault stays saved on this device and in your account.")
             .setPositiveButton("Log out") { _, _ ->
                 auth.signOut()
                 findNavController().navigate(R.id.action_profile_to_login)
@@ -189,7 +196,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Delete account?")
             .setMessage(
-                "This permanently deletes your account and the games saved on this device. " +
+                "This permanently deletes your account and your saved games. " +
                         "Enter your password to confirm."
             )
             .setView(box)
@@ -208,14 +215,17 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                             toast(AuthErrors.message(reauth.exception))
                             return@addOnCompleteListener
                         }
-                        user.delete().addOnCompleteListener { deleted ->
-                            if (!isAdded) return@addOnCompleteListener
-                            if (deleted.isSuccessful) {
-                                vault.clear()
-                                toast("Account deleted.")
-                                findNavController().navigate(R.id.action_profile_to_login)
-                            } else {
-                                toast(AuthErrors.message(deleted.exception))
+                        // Remove the cloud copy first, while the account can still write to it.
+                        VaultSync.deleteAll {
+                            user.delete().addOnCompleteListener { deleted ->
+                                if (!isAdded) return@addOnCompleteListener
+                                if (deleted.isSuccessful) {
+                                    vault.clear()
+                                    toast("Account deleted.")
+                                    findNavController().navigate(R.id.action_profile_to_login)
+                                } else {
+                                    toast(AuthErrors.message(deleted.exception))
+                                }
                             }
                         }
                     }

@@ -88,6 +88,9 @@ class WishlistFragment : Fragment(R.layout.fragment_wishlist) {
                 }
             }
         }).attachToRecyclerView(rv)
+
+        // The cloud vault finished loading after this screen opened.
+        VaultSync.changes.observe(viewLifecycleOwner) { refresh() }
     }
 
     override fun onResume() {
